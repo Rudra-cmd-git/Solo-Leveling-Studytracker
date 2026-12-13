@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, Menu, Plus, Sparkles, X } from "lucide-react";
+import { LogOut, Menu, Plus, X } from "lucide-react";
 import { navGroupsFor, navItemForPath } from "@/lib/nav";
 import { levelProgress, rankProgress } from "@/lib/progression";
 import type { NotificationRow, Profile } from "@/lib/types";
@@ -53,23 +53,23 @@ export function AppShell({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-line/60 bg-[#060b14]/95 backdrop-blur-xl transition-transform duration-300 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[17rem] flex-col border-r border-white/[0.07] bg-[#05070c]/95 backdrop-blur-xl transition-transform duration-300 lg:translate-x-0",
           drawerOpen ? "translate-x-0" : "-translate-x-full",
         )}
         aria-label="Primary navigation"
       >
         <div className="flex items-center justify-between px-4 pb-3 pt-4">
           <Link href="/dashboard" className="group flex items-center gap-2.5">
-            <span
-              className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-cyan/30 bg-[radial-gradient(circle_at_30%_20%,rgba(56,225,255,0.35),transparent_60%)]"
-              aria-hidden
-            >
-              <Sparkles size={15} className="text-cyan" />
-              <span className="absolute inset-0 rounded-lg shadow-[inset_0_0_18px_-8px_rgba(56,225,255,0.9)]" />
+            <span className="relative flex h-9 w-9 items-center justify-center" aria-hidden>
+              <span className="absolute inset-0 rounded-[10px] border border-white/10 bg-[linear-gradient(180deg,rgba(74,227,255,0.14),rgba(5,8,14,0.2))]" />
+              <span className="absolute inset-[7px] rotate-45 rounded-[2px] border border-cyan/50 shadow-[0_0_14px_-2px_rgba(74,227,255,0.8)]" />
+              <span className="absolute inset-[12px] rotate-45 rounded-[1px] bg-cyan/80 shadow-[0_0_10px_rgba(74,227,255,0.9)]" />
             </span>
-            <span className="leading-tight">
-              <span className="font-hud block text-[0.82rem] text-text">Hunter System</span>
-              <span className="block text-[0.58rem] uppercase tracking-[0.28em] text-faint">Association</span>
+            <span className="leading-none">
+              <span className="block text-[0.86rem] font-semibold tracking-[-0.01em] text-text">Hunter System</span>
+              <span className="mt-1 block font-mono text-[0.55rem] uppercase tracking-[0.3em] text-faint">
+                Association
+              </span>
             </span>
           </Link>
           <button
@@ -83,7 +83,7 @@ export function AppShell({
         </div>
 
         {/* Compact status window */}
-        <div className="mx-3 mb-3 rounded-xl border border-line/60 bg-[linear-gradient(150deg,rgba(12,22,38,0.85),rgba(6,11,20,0.6))] p-3">
+        <div className="mx-3 mb-3 rounded-xl border border-white/[0.08] bg-[linear-gradient(180deg,rgba(16,23,35,0.9),rgba(6,9,15,0.85))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
           <div className="flex items-center gap-2.5">
             <HunterAvatar username={profile.username} avatarUrl={profile.avatar_url} rank={profile.rank} size={38} />
             <div className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ export function AppShell({
               rightLabel={`${formatNumber(profile.xp_total)} XP`}
             />
           </div>
-          <div className="mt-2 flex items-center justify-between text-[0.58rem] uppercase tracking-[0.14em] text-faint">
+          <div className="mt-2 flex items-center justify-between font-mono text-[0.58rem] uppercase tracking-[0.14em] text-faint">
             <span>{rank.next ? `Next: ${rank.next.code}-Rank` : "Peak rank reached"}</span>
             <span className="numeric">{rank.next ? `${formatNumber(rank.remaining)} to go` : "MAX"}</span>
           </div>
@@ -123,14 +123,14 @@ export function AppShell({
                         className={cn(
                           "group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.82rem] transition-all",
                           active
-                            ? "bg-[linear-gradient(90deg,rgba(56,225,255,0.14),rgba(56,225,255,0.02))] text-text shadow-[inset_0_0_0_1px_rgba(56,225,255,0.22)]"
-                            : "text-muted hover:bg-white/[0.035] hover:text-text",
+                            ? "bg-[linear-gradient(90deg,rgba(74,227,255,0.12),rgba(74,227,255,0.01))] text-text shadow-[inset_0_0_0_1px_rgba(74,227,255,0.16)]"
+                            : "text-muted hover:bg-white/[0.03] hover:text-text",
                         )}
                         aria-current={active ? "page" : undefined}
                       >
                         {active ? (
                           <span
-                            className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-cyan shadow-[0_0_10px_rgba(56,225,255,0.9)]"
+                            className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-cyan shadow-[0_0_12px_rgba(74,227,255,0.95)]"
                             aria-hidden
                           />
                         ) : null}
@@ -145,7 +145,7 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className="border-t border-line/60 p-3">
+        <div className="border-t border-white/[0.07] p-3">
           <Link href="/study" className="btn btn-primary mb-2 w-full py-2 text-[0.78rem]">
             <Plus size={14} aria-hidden /> New session
           </Link>
@@ -158,7 +158,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-[17rem]">
-        <header className="sticky top-0 z-30 border-b border-line/50 bg-[#050a12]/85 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#05070c]/80 backdrop-blur-xl">
           <div className="mx-auto flex h-14 max-w-[86rem] items-center gap-3 px-4 sm:px-6">
             <button
               type="button"
@@ -176,8 +176,8 @@ export function AppShell({
               <p className="mt-1 truncate text-[0.7rem] text-faint">{current?.description ?? "Hunter interface"}</p>
             </div>
 
-            <span className="hidden items-center gap-1.5 rounded-md border border-mint/25 bg-mint/10 px-2 py-1 text-[0.58rem] uppercase tracking-[0.16em] text-mint sm:inline-flex">
-              <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-mint" aria-hidden />
+            <span className="hidden items-center gap-1.5 rounded-md border border-mint/20 bg-mint/[0.07] px-2 py-1 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-mint sm:inline-flex">
+              <span className="h-1 w-1 animate-pulse-glow rounded-full bg-mint shadow-[0_0_8px_rgba(70,224,168,0.9)]" aria-hidden />
               System online
             </span>
 
@@ -185,7 +185,7 @@ export function AppShell({
 
             <Link
               href="/profile"
-              className="flex items-center gap-2 rounded-lg border border-line/60 bg-white/[0.03] px-1.5 py-1 transition-colors hover:border-cyan/40"
+              className="flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-1.5 py-1 transition-colors hover:border-cyan/40"
               aria-label="Your hunter profile"
             >
               <HunterAvatar

@@ -1,53 +1,73 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   HUNTER SYSTEM — design tokens
-   The System interface: near-black void, deep navy glass, cyan circuitry,
-   violet for the rare, gold for the exceptional.
+   HUNTER SYSTEM — design language "MONARCH"
+   --------------------------------------------------------------------------
+   A cinematic base with System-HUD moments on focal surfaces.
+
+   Rules the surfaces follow:
+   1. Darkness is layered, not flat: ink, smoke, glass, light.
+   2. Light comes from above. Every surface has a 1px top highlight.
+   3. Hairlines are cool and quiet; accents are rare.
+   4. Cyan is light, not paint: it glows, it does not fill large areas.
+   5. Gold is the Monarch accent, reserved for peak states and one CTA.
    ========================================================================== */
 
 @theme {
-  --color-void: #04060c;
-  --color-abyss: #060a13;
-  --color-navy: #0a1120;
-  --color-navy-soft: #101c31;
-  --color-line: #1a2b45;
-  --color-line-bright: #24415f;
-  --color-cyan: #38e1ff;
-  --color-cyan-deep: #0fa8c9;
-  --color-azure: #3b7dff;
-  --color-violet: #a06bff;
-  --color-gold: #f5c451;
-  --color-ember: #ff6b6b;
-  --color-mint: #34d399;
-  --color-text: #dde9f8;
-  --color-muted: #86a0bf;
-  --color-faint: #56708f;
+  --color-void: #05060a;
+  --color-abyss: #070910;
+  --color-navy: #0b111c;
+  --color-navy-soft: #121b29;
+  --color-line: #1b2434;
+  --color-line-bright: #2c3c56;
+
+  /* System light */
+  --color-cyan: #4ae3ff;
+  --color-cyan-deep: #14a8c9;
+  --color-azure: #3d7bff;
+  /* The arcane */
+  --color-violet: #9d7bff;
+  /* The Monarch */
+  --color-gold: #e9c17b;
+  --color-ember: #ff7a7a;
+  --color-mint: #46e0a8;
+
+  --color-text: #eef3fb;
+  --color-muted: #a6b7cc;
+  --color-faint: #7f92ab;
 
   --font-display: var(--font-rajdhani), "Segoe UI", system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), "Segoe UI", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-rise-slow: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-fade: fade 0.35s ease-out both;
-  --animate-system-in: system-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-  --animate-pulse-glow: pulse-glow 3.2s ease-in-out infinite;
-  --animate-scan: scan 4.5s linear infinite;
-  --animate-shimmer: shimmer 2.4s linear infinite;
-  --animate-burst: burst 0.9s ease-out both;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-spin-slow: spin 14s linear infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-rise-slow: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade: fade 0.5s ease-out both;
+  --animate-system-in: system-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pulse-glow: pulse-glow 4s ease-in-out infinite;
+  --animate-scan: scan 5s linear infinite;
+  --animate-shimmer: shimmer 3s linear infinite;
+  --animate-burst: burst 1s ease-out both;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-spin-slow: spin 26s linear infinite;
+  --animate-breathe: breathe 7s ease-in-out infinite;
 }
 
 :root {
-  --rank-f: #7c8ba1;
-  --rank-e: #34d399;
-  --rank-d: #38bdf8;
-  --rank-c: #818cf8;
-  --rank-b: #c084fc;
-  --rank-a: #fb7185;
-  --rank-s: #fbbf24;
+  --rank-f: #9aa9bf;
+  --rank-e: #45d9a0;
+  --rank-d: #5ab8ff;
+  --rank-c: #8f9bff;
+  --rank-b: #c39bff;
+  --rank-a: #ff8fa3;
+  --rank-s: #f2c66d;
+
+  /* Reusable light values so surfaces stay consistent. */
+  --hairline: rgba(154, 190, 235, 0.1);
+  --hairline-strong: rgba(160, 200, 245, 0.18);
+  --top-light: rgba(255, 255, 255, 0.055);
+  --glow-cyan: rgba(74, 227, 255, 0.55);
+
   color-scheme: dark;
 }
 
@@ -71,30 +91,32 @@ body {
   font-feature-settings: "cv11", "ss01";
   min-height: 100dvh;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-cyan) 35%, transparent);
+  background: color-mix(in oklab, var(--color-cyan) 32%, transparent);
   color: #02121a;
 }
 
 :focus-visible {
-  outline: 2px solid color-mix(in oklab, var(--color-cyan) 80%, transparent);
+  outline: 2px solid color-mix(in oklab, var(--color-cyan) 75%, transparent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 5px;
 }
 
 /* Thin, quiet scrollbars that suit the interface. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #1e3352 transparent;
+  scrollbar-color: #1e2a3d transparent;
 }
 *::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(#1c3350, #12233a);
+  background: linear-gradient(#1c2739, #131b28);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
@@ -104,7 +126,7 @@ body {
 }
 
 /* ==========================================================================
-   Atmosphere — the System's ambient field
+   Atmosphere — one continuous field of depth
    ========================================================================== */
 
 .system-backdrop {
@@ -113,91 +135,163 @@ body {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(900px 620px at 12% -10%, rgba(47, 125, 255, 0.16), transparent 60%),
-    radial-gradient(760px 520px at 88% 0%, rgba(160, 107, 255, 0.13), transparent 62%),
-    radial-gradient(1000px 700px at 50% 110%, rgba(56, 225, 255, 0.09), transparent 60%),
-    linear-gradient(180deg, #05080f 0%, #04060c 45%, #05080f 100%);
+    radial-gradient(1100px 720px at 50% -18%, rgba(61, 123, 255, 0.2), transparent 62%),
+    radial-gradient(820px 620px at 90% 4%, rgba(157, 123, 255, 0.13), transparent 66%),
+    radial-gradient(1200px 800px at 8% 108%, rgba(74, 227, 255, 0.09), transparent 62%),
+    linear-gradient(180deg, #070910 0%, #05060a 55%, #060911 100%);
 }
 
+/* Fine measurement grid, only near the top, where the eye starts. */
 .system-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, rgba(56, 225, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 225, 255, 0.055) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 25%, transparent 78%);
-  opacity: 0.75;
+    linear-gradient(to right, rgba(150, 195, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(150, 195, 255, 0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 58% at 50% 0%, #000 18%, transparent 82%);
+  opacity: 0.9;
 }
 
+/* Vignette + a whisper of grain so large dark fields are not dead flat. */
 .system-backdrop::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.012) 0px,
-    rgba(255, 255, 255, 0.012) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  opacity: 0.5;
+  background:
+    radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: auto, 140px 140px;
+  background-repeat: no-repeat, repeat;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+}
+
+/* Local halo for a hero or a focal window. */
+.halo {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  filter: blur(60px);
+  background: radial-gradient(circle, rgba(74, 227, 255, 0.28), transparent 70%);
 }
 
 /* ==========================================================================
-   Panels — holographic glass with clipped corners
+   Surfaces
    ========================================================================== */
 
 .panel {
   position: relative;
-  border-radius: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
   background:
-    linear-gradient(155deg, rgba(15, 27, 47, 0.88) 0%, rgba(7, 12, 22, 0.94) 55%, rgba(9, 16, 29, 0.9) 100%);
-  border: 1px solid rgba(56, 225, 255, 0.13);
+    radial-gradient(140% 90% at 50% -20%, rgba(96, 150, 226, 0.1), transparent 60%),
+    linear-gradient(180deg, rgba(14, 20, 32, 0.94) 0%, rgba(8, 11, 18, 0.97) 100%);
   box-shadow:
-    inset 0 1px 0 rgba(160, 210, 255, 0.07),
-    inset 0 0 60px -30px rgba(56, 225, 255, 0.35),
-    0 26px 60px -34px rgba(0, 0, 0, 0.95);
-  backdrop-filter: blur(14px) saturate(1.15);
+    inset 0 1px 0 var(--top-light),
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 32px 64px -40px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(18px) saturate(1.1);
 }
 
 .panel-quiet {
-  background:
-    linear-gradient(155deg, rgba(12, 21, 37, 0.7) 0%, rgba(6, 10, 19, 0.82) 100%);
-  border-color: rgba(120, 165, 220, 0.1);
-  box-shadow: inset 0 1px 0 rgba(160, 210, 255, 0.05);
+  background: linear-gradient(180deg, rgba(11, 16, 26, 0.8) 0%, rgba(7, 10, 16, 0.9) 100%);
+  border-color: rgba(154, 190, 235, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
+/* The focal window: a hairline of light around the edge. */
 .panel-glow::after {
   content: "";
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(56, 225, 255, 0.55), transparent 35%, transparent 65%, rgba(160, 107, 255, 0.45));
+  background: linear-gradient(
+    150deg,
+    rgba(74, 227, 255, 0.6),
+    rgba(74, 227, 255, 0.06) 32%,
+    transparent 58%,
+    rgba(157, 123, 255, 0.38) 88%
+  );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.9;
+}
+
+/* Window chrome: the System's own title bar, used only on focal panels. */
+.panel-frame {
+  overflow: hidden;
+}
+
+.panel-frame > .frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid rgba(154, 190, 235, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+.panel-frame > .frame-bar .frame-title {
+  color: color-mix(in oklab, var(--color-cyan) 85%, white);
+  text-shadow: 0 0 16px rgba(74, 227, 255, 0.4);
+}
+
+/* A hairline that starts bright and fades — the house rule. */
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(160, 200, 245, 0.3), rgba(160, 200, 245, 0.06) 45%, transparent 88%);
+}
+
+/* Diamond-terminated divider for Monarch / ceremonial moments. */
+.rune-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(233, 193, 123, 0.35) 30%, rgba(233, 193, 123, 0.35) 70%, transparent);
+}
+.rune-divider::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: rgba(233, 193, 123, 0.85);
+  box-shadow: 0 0 12px rgba(233, 193, 123, 0.7);
 }
 
 /* Corner brackets, rendered as spans inside <Panel corners>. */
 .corner {
   position: absolute;
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   border-color: color-mix(in oklab, var(--color-cyan) 70%, transparent);
-  opacity: 0.75;
+  opacity: 0.32;
   pointer-events: none;
 }
-.corner-tl { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 6px; }
-.corner-tr { top: -1px; right: -1px; border-top: 1px solid; border-right: 1px solid; border-top-right-radius: 6px; }
-.corner-bl { bottom: -1px; left: -1px; border-bottom: 1px solid; border-left: 1px solid; border-bottom-left-radius: 6px; }
-.corner-br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 6px; }
+
+/* The focal panel on a page earns brighter brackets; quiet panels stay plain. */
+.panel-glow > .corner {
+  opacity: 0.75;
+}
+.corner-tl { top: -1px; left: -1px; border-top: 1px solid; border-left: 1px solid; border-top-left-radius: 7px; }
+.corner-tr { top: -1px; right: -1px; border-top: 1px solid; border-right: 1px solid; border-top-right-radius: 7px; }
+.corner-bl { bottom: -1px; left: -1px; border-bottom: 1px solid; border-left: 1px solid; border-bottom-left-radius: 7px; }
+.corner-br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; border-bottom-right-radius: 7px; }
 
 /* ==========================================================================
    Typography
@@ -206,16 +300,119 @@ body {
 .font-hud {
   font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .hud-label {
   font-family: var(--font-mono);
   font-size: 0.66rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-faint);
+  /* Micro-labels carry data, so they sit closer to muted than to faint. */
+  color: color-mix(in oklab, var(--color-muted) 74%, var(--color-faint));
+}
+
+/*
+ * Titles inside the app still carry the game face in older markup. Headings are
+ * moved to the sans here, so every page picks up the new hierarchy without a
+ * markup sweep; labels keep the HUD face, which is where it belongs.
+ */
+h1.font-hud {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  font-size: clamp(1.4rem, 2vw, 1.6rem);
+  line-height: 1.15;
+}
+
+h2.font-hud {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+/*
+ * Display type. The big lines are set in the UI sans, not the game face:
+ * tight tracking and a vertical light gradient read expensive, where wide
+ * condensed caps read like a game menu.
+ */
+.display-hero {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.038em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+
+.display-sub {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Light falling from above, the way metal and glass are lit. */
+.text-sheen {
+  background: linear-gradient(180deg, #ffffff 0%, #e7eefb 42%, #9db0c8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-sheen-gold {
+  background: linear-gradient(180deg, #fff4d8 0%, #f0ce93 45%, #b48b4c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Section heading used by the landing page and the app shell. */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-cyan) 72%, var(--color-muted));
+}
+
+.section-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.section-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+/* Prose inside cards keeps sentence case and readable leading. */
+.card-body {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--color-muted);
 }
 
 .numeric {
@@ -225,17 +422,17 @@ body {
 }
 
 .glow-text {
-  color: #eafaff;
-  text-shadow: 0 0 18px rgba(56, 225, 255, 0.55), 0 0 42px rgba(56, 225, 255, 0.25);
+  color: #f2feff;
+  text-shadow: 0 0 22px rgba(74, 227, 255, 0.45), 0 0 60px rgba(74, 227, 255, 0.18);
 }
 
 .gold-text {
-  color: #ffe9b0;
-  text-shadow: 0 0 20px rgba(245, 196, 81, 0.45);
+  color: #ffeec6;
+  text-shadow: 0 0 22px rgba(233, 193, 123, 0.4);
 }
 
 /* ==========================================================================
-   Rank badges
+   Rank badges — a thin ring, never a filled chip
    ========================================================================== */
 
 .rank-badge {
@@ -244,15 +441,18 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border-radius: 8px;
-  border: 1px solid color-mix(in oklab, var(--rank-color) 55%, transparent);
-  background: color-mix(in oklab, var(--rank-color) 14%, transparent);
-  color: color-mix(in oklab, var(--rank-color) 78%, white);
-  box-shadow: 0 0 18px -6px color-mix(in oklab, var(--rank-color) 70%, transparent);
+  border-radius: 7px;
+  border: 1px solid color-mix(in oklab, var(--rank-color) 42%, transparent);
+  background: color-mix(in oklab, var(--rank-color) 10%, rgba(5, 8, 14, 0.6));
+  color: color-mix(in oklab, var(--rank-color) 86%, white);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--rank-color) 22%, transparent),
+    0 0 22px -10px color-mix(in oklab, var(--rank-color) 90%, transparent);
   font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-shadow: 0 0 14px color-mix(in oklab, var(--rank-color) 45%, transparent);
 }
 
 .rank-F { --rank-color: var(--rank-f); }
@@ -263,7 +463,9 @@ body {
 .rank-A { --rank-color: var(--rank-a); }
 .rank-S {
   --rank-color: var(--rank-s);
-  box-shadow: 0 0 26px -4px color-mix(in oklab, var(--rank-s) 65%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--rank-s) 30%, transparent),
+    0 0 30px -8px color-mix(in oklab, var(--rank-s) 75%, transparent);
 }
 
 /* ==========================================================================
@@ -274,17 +476,17 @@ body {
   position: relative;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(6, 12, 22, 0.9);
-  box-shadow: inset 0 0 0 1px rgba(120, 170, 230, 0.13), inset 0 2px 6px rgba(0, 0, 0, 0.6);
+  background: rgba(5, 9, 15, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(154, 190, 235, 0.1), inset 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
 .stat-fill {
   position: relative;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-azure), var(--color-cyan));
-  box-shadow: 0 0 16px -2px rgba(56, 225, 255, 0.8);
-  transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(90deg, var(--color-cyan-deep), var(--color-cyan));
+  box-shadow: 0 0 18px -4px rgba(74, 227, 255, 0.85);
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .stat-fill::after {
@@ -295,27 +497,27 @@ body {
   background: linear-gradient(
     100deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.38) 50%,
+    rgba(255, 255, 255, 0.3) 50%,
     transparent 80%
   );
   background-size: 220% 100%;
-  animation: shimmer 2.6s linear infinite;
+  animation: shimmer 3.4s linear infinite;
   mix-blend-mode: screen;
 }
 
 .stat-fill-violet {
-  background: linear-gradient(90deg, #6d3bd8, var(--color-violet));
-  box-shadow: 0 0 16px -2px rgba(160, 107, 255, 0.85);
+  background: linear-gradient(90deg, #6d4bd8, var(--color-violet));
+  box-shadow: 0 0 18px -4px rgba(157, 123, 255, 0.8);
 }
 
 .stat-fill-gold {
-  background: linear-gradient(90deg, #b8860b, var(--color-gold));
-  box-shadow: 0 0 18px -2px rgba(245, 196, 81, 0.8);
+  background: linear-gradient(90deg, #a97c34, var(--color-gold));
+  box-shadow: 0 0 20px -4px rgba(233, 193, 123, 0.75);
 }
 
 .stat-fill-mint {
-  background: linear-gradient(90deg, #0f9d75, var(--color-mint));
-  box-shadow: 0 0 16px -2px rgba(52, 211, 153, 0.7);
+  background: linear-gradient(90deg, #12987a, var(--color-mint));
+  box-shadow: 0 0 18px -4px rgba(70, 224, 168, 0.65);
 }
 
 /* Segmented HUD meter used for attributes */
@@ -327,11 +529,11 @@ body {
   height: 6px;
   flex: 1;
   border-radius: 1px;
-  background: rgba(120, 170, 230, 0.13);
+  background: rgba(154, 190, 235, 0.12);
 }
 .hud-segment-on {
-  background: linear-gradient(90deg, var(--color-azure), var(--color-cyan));
-  box-shadow: 0 0 10px -2px rgba(56, 225, 255, 0.85);
+  background: linear-gradient(90deg, var(--color-cyan-deep), var(--color-cyan));
+  box-shadow: 0 0 10px -2px rgba(74, 227, 255, 0.8);
 }
 
 /* ==========================================================================
@@ -343,84 +545,110 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9px;
+  border-radius: 10px;
   font-weight: 600;
   font-size: 0.875rem;
-  letter-spacing: 0.02em;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  letter-spacing: 0.005em;
+  transition: transform 0.16s ease, box-shadow 0.22s ease, background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
   white-space: nowrap;
   user-select: none;
 }
-.btn:active { transform: translateY(1px) scale(0.995); }
-.btn:disabled { opacity: 0.5; pointer-events: none; }
+.btn:active { transform: translateY(1px) scale(0.996); }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
 
+/* Lit from above: a bright top edge, a solid body, a soft cast shadow. */
 .btn-primary {
-  color: #001018;
-  background: linear-gradient(135deg, #6ff2ff, var(--color-cyan) 40%, #2f9dff);
-  box-shadow: 0 0 0 1px rgba(56, 225, 255, 0.5), 0 12px 34px -14px rgba(56, 225, 255, 0.9);
+  color: #041520;
+  background: linear-gradient(180deg, #d5f9ff 0%, #7ce9ff 42%, #38cdec 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 70, 90, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 14px 34px -16px rgba(74, 227, 255, 0.85);
 }
 .btn-primary:hover {
-  box-shadow: 0 0 0 1px rgba(120, 240, 255, 0.85), 0 16px 44px -12px rgba(56, 225, 255, 1);
+  background: linear-gradient(180deg, #e6fcff 0%, #93f0ff 42%, #48d7f2 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 70, 90, 0.25),
+    0 18px 44px -16px rgba(74, 227, 255, 1);
+}
+
+/* Gold: the Monarch's key, for the one decisive action on a page. */
+.btn-gold {
+  color: #1a1204;
+  background: linear-gradient(180deg, #ffeec6 0%, #f0ce93 45%, #cda05c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(80, 55, 10, 0.28),
+    0 14px 34px -16px rgba(233, 193, 123, 0.7);
+}
+.btn-gold:hover {
+  background: linear-gradient(180deg, #fff6dd 0%, #f7dcaa 45%, #d8ad69 100%);
 }
 
 .btn-ghost {
-  color: #cfe2f5;
-  background: rgba(16, 28, 49, 0.6);
-  box-shadow: inset 0 0 0 1px rgba(120, 170, 230, 0.18);
+  color: #d6e4f4;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(154, 190, 235, 0.16);
 }
 .btn-ghost:hover {
-  background: rgba(24, 40, 66, 0.85);
-  color: #eaf6ff;
-  box-shadow: inset 0 0 0 1px rgba(120, 190, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f9ff;
+  box-shadow: inset 0 0 0 1px rgba(154, 200, 245, 0.32);
 }
 
 .btn-danger {
-  color: #ffd9d9;
-  background: rgba(60, 18, 24, 0.7);
-  box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.3);
+  color: #ffdada;
+  background: rgba(58, 16, 22, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 122, 0.28);
 }
 .btn-danger:hover {
-  background: rgba(84, 24, 32, 0.85);
-  box-shadow: inset 0 0 0 1px rgba(255, 107, 107, 0.55);
+  background: rgba(84, 22, 30, 0.8);
+  box-shadow: inset 0 0 0 1px rgba(255, 122, 122, 0.5);
 }
 
 .field {
   width: 100%;
-  border-radius: 9px;
-  background: rgba(5, 10, 19, 0.75);
-  border: 1px solid rgba(120, 170, 230, 0.16);
+  border-radius: 10px;
+  background: rgba(5, 8, 14, 0.72);
+  border: 1px solid rgba(154, 190, 235, 0.18);
   color: var(--color-text);
-  padding: 0.6rem 0.8rem;
+  padding: 0.62rem 0.8rem;
   font-size: 0.9rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
-.field::placeholder { color: #4f688a; }
-.field:hover { border-color: rgba(120, 175, 235, 0.28); }
+.field::placeholder { color: #6e829e; }
+.field:hover { border-color: rgba(154, 196, 240, 0.3); }
 .field:focus {
   outline: none;
-  border-color: rgba(56, 225, 255, 0.6);
-  box-shadow: 0 0 0 3px rgba(56, 225, 255, 0.13), inset 0 0 22px -12px rgba(56, 225, 255, 0.7);
-  background: rgba(6, 13, 24, 0.9);
+  border-color: rgba(74, 227, 255, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 3px rgba(74, 227, 255, 0.11),
+    0 0 24px -10px rgba(74, 227, 255, 0.7);
+  background: rgba(6, 11, 19, 0.9);
 }
-.field-invalid { border-color: rgba(255, 107, 107, 0.6); }
+.field-invalid { border-color: rgba(255, 122, 122, 0.55); }
 
 select.field {
   appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, #6f8cad 50%),
-    linear-gradient(135deg, #6f8cad 50%, transparent 50%);
+  background-image: linear-gradient(45deg, transparent 50%, #7d92ad 50%),
+    linear-gradient(135deg, #7d92ad 50%, transparent 50%);
   background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
   padding-right: 2rem;
 }
-select.field option { background: #0a1120; color: var(--color-text); }
+select.field option { background: #0a1019; color: var(--color-text); }
 
 /* ==========================================================================
    Animations
    ========================================================================== */
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -430,21 +658,21 @@ select.field option { background: #0a1120; color: var(--color-text); }
 }
 
 @keyframes system-in {
-  0% { opacity: 0; transform: translateY(-10px) scale(0.97); filter: blur(8px); }
+  0% { opacity: 0; transform: translateY(-8px) scale(0.985); filter: blur(10px); }
   60% { filter: blur(0); }
   100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; }
+  0%, 100% { opacity: 0.45; }
   50% { opacity: 1; }
 }
 
 @keyframes scan {
-  0% { transform: translateY(-110%); opacity: 0; }
-  12% { opacity: 0.85; }
-  88% { opacity: 0.85; }
-  100% { transform: translateY(760%); opacity: 0; }
+  0% { transform: translateY(-120%); opacity: 0; }
+  15% { opacity: 0.7; }
+  85% { opacity: 0.7; }
+  100% { transform: translateY(820%); opacity: 0; }
 }
 
 @keyframes shimmer {
@@ -453,32 +681,293 @@ select.field option { background: #0a1120; color: var(--color-text); }
 }
 
 @keyframes burst {
-  0% { opacity: 0; transform: scale(0.7); }
-  35% { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 0; transform: scale(1.35); }
+  0% { opacity: 0; transform: scale(0.78); }
+  40% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.3); }
 }
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.04); }
 }
 
 /* Notification card entrance */
 .notif-enter {
-  animation: system-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: system-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/*
+ * Page titles inside the app. Set in the UI sans with tight tracking: the game
+ * face is reserved for numbers and labels, which is what keeps the product
+ * feeling designed rather than themed.
+ */
 .hero-title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 0.98;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.02;
+  text-wrap: balance;
 }
 
 /* Decorative rule with a bright start, used under headings */
 .hud-rule {
   height: 1px;
-  background: linear-gradient(90deg, rgba(56, 225, 255, 0.7), rgba(56, 225, 255, 0.08) 40%, transparent 80%);
+  background: linear-gradient(90deg, rgba(74, 227, 255, 0.55), rgba(74, 227, 255, 0.06) 42%, transparent 82%);
+}
+
+/* ==========================================================================
+   Hero — the gate
+   A ring of cold light behind the headline, plus a slow inner bloom. Motion is
+   slow enough to feel like light, not like a loading spinner.
+   ========================================================================== */
+
+.gate {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 200deg,
+    transparent 0deg,
+    rgba(74, 227, 255, 0.42) 40deg,
+    transparent 120deg,
+    transparent 190deg,
+    rgba(157, 123, 255, 0.34) 240deg,
+    transparent 320deg
+  );
+  mask-image: radial-gradient(circle, transparent 62%, #000 63%, #000 66%, transparent 67%);
+  filter: blur(0.4px);
+  animation: spin 44s linear infinite;
+  opacity: 0.75;
+}
+
+.gate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(74, 227, 255, 0.16), transparent 58%);
+  animation: breathe 9s ease-in-out infinite;
+}
+
+/* A single key light behind the hero copy. */
+.hero-keylight {
+  position: absolute;
+  inset: -10% 0 auto 0;
+  height: 620px;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 320px at 50% 30%, rgba(61, 123, 255, 0.22), transparent 70%),
+    radial-gradient(320px 200px at 50% 62%, rgba(74, 227, 255, 0.14), transparent 72%);
+  mask-image: linear-gradient(180deg, #000 20%, transparent 92%);
+}
+
+/* Small inline status pill: [ dot ] LABEL */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 190, 235, 0.16);
+  background: rgba(255, 255, 255, 0.025);
+  padding: 0.32rem 0.7rem 0.32rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  backdrop-filter: blur(8px);
+}
+
+.status-pill .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-mint);
+  box-shadow: 0 0 10px rgba(70, 224, 168, 0.9);
+  animation: pulse-glow 3.4s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   The status window (hero centrepiece)
+   ========================================================================== */
+
+.status-window {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(74, 227, 255, 0.22);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(74, 227, 255, 0.12), transparent 58%),
+    linear-gradient(180deg, rgba(10, 17, 28, 0.96), rgba(5, 8, 14, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 0 80px -50px rgba(74, 227, 255, 0.8),
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 40px 90px -50px rgba(0, 0, 0, 1),
+    0 0 70px -30px rgba(74, 227, 255, 0.35);
+  overflow: hidden;
+}
+
+/* A single pass of light up the window, very slowly. */
+.status-window::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28%;
+  top: 0;
+  background: linear-gradient(180deg, transparent, rgba(74, 227, 255, 0.05), transparent);
+  animation: scan 9s linear infinite;
+  pointer-events: none;
+}
+
+.status-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.95rem;
+  border-bottom: 1px solid rgba(74, 227, 255, 0.14);
+  background: linear-gradient(180deg, rgba(74, 227, 255, 0.07), transparent);
+}
+
+.status-window-id {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-cyan) 80%, white);
+}
+
+/* ==========================================================================
+   Landing furniture
+   ========================================================================== */
+
+/*
+ * The cycle: one numbered stop per step, joined by a rail that ends at the last
+ * stop. Each stop draws its own connector into the grid gutter, so the line can
+ * never run on past the final node.
+ */
+.cycle-step {
+  position: relative;
+}
+
+.cycle-step::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 41px;
+  right: -1.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(154, 190, 235, 0.35), rgba(154, 190, 235, 0.06));
+}
+
+.cycle-step:last-child::after {
+  display: none;
+}
+
+/* Stacked stops have no rail to follow, and a two-column grid has no last stop. */
+@media (max-width: 1023px) {
+  .cycle-step::after {
+    display: none;
+  }
+}
+
+.cycle-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(154, 190, 235, 0.2);
+  background: linear-gradient(180deg, rgba(20, 30, 46, 0.95), rgba(8, 12, 20, 0.95));
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 6px rgba(5, 7, 12, 0.9);
+  position: relative;
+  z-index: 1;
+}
+
+/* Rank ladder: one panel, seven rungs, each carrying its own accent. */
+.rank-rung {
+  position: relative;
+  overflow: hidden;
+  border-radius: 11px;
+  border: 1px solid rgba(154, 190, 235, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.008));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+/* The accent stripe mixes toward a neutral so the dimmest rank still reads. */
+.rank-rung::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: color-mix(in oklab, var(--rung-color, var(--rank-f)) 85%, #c3d2e4);
+}
+
+.rank-rung:hover {
+  border-color: color-mix(in oklab, var(--rung-color, var(--color-cyan)) 40%, transparent);
+  background: color-mix(in oklab, var(--rung-color, var(--color-cyan)) 5%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Bento feature card that leads the grid. */
+.bento-lead {
+  background:
+    radial-gradient(120% 130% at 100% 0%, rgba(74, 227, 255, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(12, 18, 29, 0.95) 0%, rgba(6, 9, 15, 0.97) 100%);
+}
+
+/* Miniature focus-timer used inside the bento card. */
+.mock-timer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(74, 227, 255, 0.16);
+  background:
+    radial-gradient(90% 140% at 0% 0%, rgba(74, 227, 255, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(7, 11, 18, 0.95), rgba(4, 7, 12, 0.98));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.055),
+    inset 0 0 40px -28px rgba(74, 227, 255, 0.9),
+    0 18px 40px -30px rgba(0, 0, 0, 1);
+  padding: 0.9rem 0.95rem;
+}
+
+/* A slow sweep of light across the readout, like a live screen. */
+.mock-timer::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(74, 227, 255, 0.5), transparent);
+  opacity: 0.7;
+}
+
+.mock-timer-digits {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.62rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #f2fdff;
+  text-shadow: 0 0 26px rgba(74, 227, 255, 0.5), 0 0 60px rgba(74, 227, 255, 0.2);
 }
 
 /* ==========================================================================
@@ -494,4 +983,5 @@ select.field option { background: #0a1120; color: var(--color-text); }
     scroll-behavior: auto !important;
   }
   .stat-fill::after { display: none; }
+  .gate, .status-window::after { display: none; }
 }

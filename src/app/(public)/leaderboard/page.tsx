@@ -54,21 +54,19 @@ export default async function LeaderboardPage({
 
   return (
     <div className="space-y-4">
-      <Panel glow className="p-4 sm:p-5">
+      <Panel glow className="p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="hud-label" style={{ color: "var(--color-gold)" }}>
-              [GLOBAL RANKING]
-            </p>
-            <h1 className="font-hud mt-1.5 text-base text-text">Hunter leaderboard</h1>
-            <p className="mt-1 max-w-lg text-xs text-muted">
+            <p className="font-mono text-[0.62rem] uppercase tracking-[0.3em] text-gold/80">Global ranking</p>
+            <h1 className="display-sub mt-2.5 text-[1.9rem] text-text">Hunter leaderboard</h1>
+            <p className="mt-2 max-w-lg text-[0.8rem] leading-relaxed text-muted">
               Ranked by XP earned from verified focus sessions. Lifetime XP decides your hunter rank; this board only
               measures the selected window.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex gap-1 rounded-lg border border-line/60 bg-black/30 p-1">
+            <div className="flex gap-1 rounded-lg border border-white/[0.08] bg-black/25 p-1">
               {PERIODS.map((option) => (
                 <Link
                   key={option}
@@ -131,8 +129,10 @@ export default async function LeaderboardPage({
         </Panel>
       ) : null}
 
+      {/* Three cards side by side need room for a name; on phones the same three
+          hunters lead the stacked list below instead of a cramped trio. */}
       {podium.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="hidden gap-3 sm:grid sm:grid-cols-3">
           {podium.map((hunter, index) => (
             <Link
               key={hunter.user_id}
@@ -197,7 +197,57 @@ export default async function LeaderboardPage({
             ) : null}
           </div>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3">
+            {/*
+              Phones get a stacked list. A five-column table at 390px either
+              scrolls sideways (hiding the XP, the one number people came for)
+              or squeezes the hunter name to nothing.
+            */}
+            <ul className="divide-y divide-line/30 sm:hidden">
+              {board.rows.map((hunter) => {
+                const podiumPlace = hunter.rank_position <= 3;
+                return (
+                  <li
+                    key={hunter.user_id}
+                    className={cn(
+                      "flex items-center gap-2.5 py-2.5 pr-1",
+                      hunter.is_me && "bg-cyan/[0.06]",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "numeric w-5 shrink-0 text-center text-[0.66rem]",
+                        hunter.rank_position === 1 ? "text-gold" : podiumPlace ? "text-text" : "text-faint",
+                      )}
+                    >
+                      {hunter.rank_position}
+                    </span>
+                    <HunterAvatar
+                      username={hunter.username}
+                      avatarUrl={hunter.avatar_url}
+                      rank={hunter.hunter_rank}
+                      size={28}
+                      ring={false}
+                    />
+                    <Link href={`/hunters/${hunter.username}`} className="min-w-0 flex-1">
+                      <span className="block truncate text-xs text-text">
+                        {hunter.rank_position === 1 ? (
+                          <Crown size={10} className="mr-1 inline align-[-1px] text-gold" aria-hidden />
+                        ) : null}
+                        {hunter.username}
+                        {hunter.is_me ? <span className="ml-1.5 text-[0.58rem] text-cyan">YOU</span> : null}
+                      </span>
+                      <span className="numeric block text-[0.58rem] text-faint">
+                        LV {hunter.level} · {formatNumber(hunter.period_xp)} XP
+                      </span>
+                    </Link>
+                    <RankBadge rank={hunter.hunter_rank} size="sm" />
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[40rem] border-collapse">
               <thead>
                 <tr className="border-y border-line/50 text-left">
@@ -242,6 +292,7 @@ export default async function LeaderboardPage({
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
