@@ -424,6 +424,8 @@ pretends otherwise — there are no stubs or dead buttons for them:
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "System offline" screen | env vars missing | fill `.env.local`, restart `npm run dev` |
+| Google sign-in ends on a Vercel **404 DEPLOYMENT_NOT_FOUND** | Supabase **Site URL** still points at a deleted deployment, so the OAuth callback is delivered to a dead host | set *Authentication → URL Configuration → Site URL* to the current domain and add `https://<domain>/auth/callback` to *Redirect URLs* |
+| Signup fails with "The confirmation mailer is rate limited" | email confirmation is on and the project uses Supabase's built-in sender (about two mails an hour) | turn off *Confirm email*, or connect your own SMTP in *Authentication → Emails* |
 | Redirect loop to `/login` | Supabase URL/keys wrong or session cookies blocked | re-check keys, hard-refresh, ensure you use `localhost` (not `127.0.0.1`) to match the auth cookie |
 | Signup succeeds but no email | confirmation enabled without SMTP | disable *Confirm email* or configure SMTP |
 | `row-level security` error on a simple read | migrations applied out of order, or a client tried to write a protected table | re-apply `0001` → `0007` in order; writes must go through the server actions |

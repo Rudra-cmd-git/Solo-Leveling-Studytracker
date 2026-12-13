@@ -48,3 +48,8 @@ next-env.d.ts
 # any env file, whatever it is called
 *env.local*
 !.env.example
+
+# local dev server logs
+dev.log
+dev.err.log
+.devpid

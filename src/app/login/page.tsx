@@ -12,7 +12,12 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{
+    next?: string;
+    error?: string;
+    error_code?: string;
+    error_description?: string;
+  }>;
 }) {
   const params = await searchParams;
   const next = params.next?.startsWith("/") ? params.next : undefined;
@@ -23,8 +28,20 @@ export default async function LoginPage({
     oauth_unavailable:
       "Google sign-in is not configured on this project yet. Enable the Google provider in Supabase, or use email and password below.",
     not_configured: "The System is not configured. Add your Supabase keys to .env.local and restart the server.",
+    access_denied: "Google sign-in was cancelled before it finished. Try again whenever you are ready.",
+    oauth_callback_failed: "The System could not complete the Google handshake. Try again, or use email and password below.",
   };
-  const errorMessage = params.error ? errors[params.error] : undefined;
+
+  // Supabase appends `error`, `error_code` and `error_description` when it
+  // rejects the OAuth handshake, so the raw code is the useful fallback rather
+  // than a silent return to an empty form.
+  const rawError = params.error ?? params.error_code;
+  const errorMessage = rawError
+    ? (errors[rawError] ??
+      (params.error_description
+        ? `Sign-in did not complete: ${params.error_description}`
+        : `Sign-in did not complete (${rawError}).`))
+    : undefined;
 
   return (
     <AuthShell

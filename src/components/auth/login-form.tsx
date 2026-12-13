@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
-import { Loader2, TriangleAlert } from "lucide-react";
-import { loginAction, type AuthState } from "@/app/actions/auth";
+import { Loader2, MailCheck, TriangleAlert } from "lucide-react";
+import { loginAction, resendConfirmationAction, type AuthState } from "@/app/actions/auth";
 import { GoogleButton, OrDivider } from "@/components/auth/google-button";
 
 const INITIAL: AuthState = { status: "idle" };
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, formAction, pending] = useActionState(loginAction, INITIAL);
+  const [resendState, resendAction, resendPending] = useActionState(resendConfirmationAction, INITIAL);
 
   // Publish the browser's real timezone so day boundaries and streaks follow
   // the hunter's local calendar.
@@ -37,6 +38,35 @@ export function LoginForm({ next }: { next?: string }) {
           <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden />
           <span>{state.message}</span>
         </div>
+      ) : null}
+
+      {state.status === "verify" ? (
+        <div className="space-y-2.5 rounded-lg border border-gold/35 bg-gold/10 px-3 py-2.5 text-xs text-gold">
+          <p className="flex items-start gap-2">
+            <TriangleAlert size={14} className="mt-0.5 shrink-0" aria-hidden />
+            <span>{state.message}</span>
+          </p>
+          <form action={resendAction}>
+            <input type="hidden" name="email" value={state.email ?? ""} />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded border border-gold/40 px-2.5 py-1.5 text-[0.68rem] uppercase tracking-[0.14em] text-gold transition-colors hover:bg-gold/10 disabled:opacity-60"
+              disabled={resendPending}
+            >
+              {resendPending ? <Loader2 size={12} className="animate-spin" aria-hidden /> : <MailCheck size={12} aria-hidden />}
+              {resendPending ? "Sending…" : "Resend activation mail"}
+            </button>
+          </form>
+        </div>
+      ) : null}
+
+      {resendState.status === "success" || resendState.status === "error" ? (
+        <p
+          className={`text-xs ${resendState.status === "success" ? "text-mint" : "text-ember"}`}
+          role="status"
+        >
+          {resendState.message}
+        </p>
       ) : null}
 
       <div>

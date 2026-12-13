@@ -7,9 +7,12 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { describeDatabaseError, fieldErrors, loginSchema, signUpSchema } from "@/lib/validation";
 
 export type AuthState = {
-  status: "idle" | "error" | "success";
+  /** "verify" = the account exists but its email was never confirmed. */
+  status: "idle" | "error" | "success" | "verify";
   message?: string;
   fields?: Record<string, string>;
+  /** Echoed back so the confirmation mail can be resent without retyping. */
+  email?: string;
 };
 
 async function siteOrigin(): Promise<string> {
@@ -99,10 +102,19 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   });
 
   if (error) {
-    const message = error.message.toLowerCase().includes("invalid")
-      ? "Those credentials were rejected."
-      : describeDatabaseError(error.message);
-    return { status: "error", message };
+    const lower = error.message.toLowerCase();
+    if (lower.includes("not confirmed") || lower.includes("confirm")) {
+      return {
+        status: "verify",
+        email: parsed.data.email,
+        message:
+          "This account is not activated yet. Open the confirmation mail, or send yourself a fresh one.",
+      };
+    }
+    if (lower.includes("invalid") || lower.includes("credentials")) {
+      return { status: "error", message: "Those credentials were rejected." };
+    }
+    return { status: "error", message: describeDatabaseError(error.message) };
   }
 
   const next = String(formData.get("next") ?? "").trim();
@@ -135,6 +147,44 @@ export async function signInWithGoogleAction(formData: FormData): Promise<void> 
   if (error || !data?.url) redirect("/login?error=oauth_unavailable");
 
   redirect(data.url);
+}
+
+/**
+ * Resend the activation mail.
+ *
+ * Email confirmation is a one-time switch in the Supabase dashboard; when it is
+ * on and the project has no custom SMTP, the first mail is easily lost. Without
+ * this the hunter is stuck with no way forward that does not need the operator.
+ */
+export async function resendConfirmationAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured) {
+    return { status: "error", message: "The System is not configured yet." };
+  }
+
+  const parsed = loginSchema.shape.email.safeParse(String(formData.get("email") ?? ""));
+  if (!parsed.success) {
+    return { status: "error", message: "Enter the email you registered with." };
+  }
+
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data,
+    options: { emailRedirectTo: `${await siteOrigin()}/auth/callback` },
+  });
+
+  if (error) {
+    const lower = error.message.toLowerCase();
+    if (lower.includes("rate limit") || lower.includes("after")) {
+      return { status: "error", message: "The System already sent one. Wait a minute and try again." };
+    }
+    return { status: "error", message: describeDatabaseError(error.message) };
+  }
+
+  return {
+    status: "success",
+    message: "Activation mail sent. Open the link inside it, then sign in.",
+  };
 }
 
 export async function logoutAction(): Promise<void> {

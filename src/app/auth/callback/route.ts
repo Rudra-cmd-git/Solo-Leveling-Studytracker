@@ -23,13 +23,25 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
-  } else if (tokenHash && type) {
+    return failed(url, "oauth_callback_failed", error.message);
+  }
+
+  if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
       token_hash: tokenHash,
       type: type as "signup" | "email" | "recovery" | "invite" | "email_change",
     });
     if (!error) return NextResponse.redirect(new URL(next, url.origin));
+    return failed(url, "link_expired", error.message);
   }
 
-  return NextResponse.redirect(new URL("/login?error=link_expired", url.origin));
+  return failed(url, "link_expired", "the link carried no code");
+}
+
+/** Back to the sign-in form with a reason the page can actually display. */
+function failed(url: URL, error: string, description: string): NextResponse {
+  const target = new URL("/login", url.origin);
+  target.searchParams.set("error", error);
+  target.searchParams.set("error_description", description.slice(0, 180));
+  return NextResponse.redirect(target);
 }

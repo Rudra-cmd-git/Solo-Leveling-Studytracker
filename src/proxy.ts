@@ -20,6 +20,32 @@ const PROTECTED_PREFIXES = [
 const AUTH_ROUTES = ["/login", "/signup"];
 
 /**
+ * Supabase delivers an OAuth result (or an email-confirmation link) to whatever
+ * URL the project's Site URL / redirect allow list permits. When that is not
+ * exactly /auth/callback the one-time `code` lands on some other page, nothing
+ * exchanges it, and the hunter looks signed out even though Google succeeded.
+ * Such a request is forwarded to the real callback instead of being dropped.
+ */
+const CALLBACK_PATH = "/auth/callback";
+
+function strayAuthLink(request: NextRequest): NextResponse | null {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname === CALLBACK_PATH || pathname.startsWith("/_next/")) return null;
+
+  const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+
+  // PKCE codes and OTP hashes are long; a short `code` is an app query value.
+  const hasCode = !!code && code.length >= 16;
+  const hasOtp = !!tokenHash && tokenHash.length >= 16;
+  if (!hasCode && !hasOtp) return null;
+
+  const url = request.nextUrl.clone();
+  url.pathname = CALLBACK_PATH;
+  return NextResponse.redirect(url);
+}
+
+/**
  * Next.js 16 proxy (formerly middleware).
  *
  * Two jobs: refresh the Supabase session cookie on every request so Server
@@ -39,6 +65,9 @@ export async function proxy(request: NextRequest) {
   if (!isSupabaseConfigured) {
     return NextResponse.next({ request });
   }
+
+  const forwarded = strayAuthLink(request);
+  if (forwarded) return forwarded;
 
   let response = NextResponse.next({ request });
 

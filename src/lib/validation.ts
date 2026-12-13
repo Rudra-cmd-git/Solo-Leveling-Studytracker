@@ -145,6 +145,13 @@ export function describeDatabaseError(message: string | undefined): string {
   if (message.includes("INVALID_USERNAME")) return "Usernames need 3-20 letters, numbers or underscores.";
   if (message.includes("INVALID_DAILY_GOAL")) return "Daily goal must be between 15 and 1440 minutes.";
 
+  // Auth limits. The default Supabase mailer sends two messages an hour, so
+  // this is the usual reason a real signup appears to do nothing at all.
+  if (message.toLowerCase().includes("email rate limit"))
+    return "The confirmation mailer is rate limited (the project uses Supabase's built-in sender, which allows about two mails an hour). Wait an hour, or ask the operator to turn off email confirmation while the project is private.";
+  if (message.toLowerCase().includes("for security purposes"))
+    return "Too soon after the last attempt for that address. Wait a minute and try again.";
+
   // Social (friends)
   if (message.includes("HUNTER_NOT_FOUND")) return "No public hunter uses that handle.";
   if (message.includes("CANNOT_FRIEND_SELF")) return "You cannot add yourself.";
