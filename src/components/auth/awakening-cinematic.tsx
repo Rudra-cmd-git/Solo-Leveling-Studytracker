@@ -7,6 +7,7 @@ import { markAwakenedAction } from "@/app/actions/profile";
 import { RankBadge } from "@/components/system/rank-badge";
 import { HunterAvatar } from "@/components/system/hunter-avatar";
 import { EmberField } from "@/components/system/ember-field";
+import { DecodeText } from "@/components/system/decode-text";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ const BOOT_LINES = [
 export function AwakeningCinematic({ profile }: { profile: Profile }) {
   const [stage, setStage] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [burst, setBurst] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? "");
   const marked = useRef(false);
 
@@ -31,6 +33,7 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
       setTimeout(() => setStage(3), 2000),
       setTimeout(() => setStage(4), 2750),
       setTimeout(() => setRevealed(true), 3200),
+      setTimeout(() => setBurst(true), 3300),
     ];
     return () => timers.forEach(clearTimeout);
   }, []);
@@ -44,6 +47,7 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
   const skip = () => {
     setStage(4);
     setRevealed(true);
+    setBurst(true);
   };
 
   return (
@@ -51,6 +55,15 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
       {/* The same sky as the landing stage. */}
       <div className="hero-grain" aria-hidden />
       <EmberField />
+
+      {/* The System confirms: one detonation of light at the reveal. */}
+      {burst ? (
+        <div className="xp-burst !z-[5]" aria-hidden>
+          <span className="xp-burst-flash" />
+          <span className="xp-burst-ring" />
+          <span className="xp-burst-ring xp-burst-ring-2" />
+        </div>
+      ) : null}
 
       {/*
         The gate holds the moment, faint, until the System speaks. It sits
@@ -98,7 +111,7 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
         </p>
 
         <h1 className="hero-title mt-4 text-4xl text-text sm:text-5xl">
-          {stage >= 3 ? <span className="glow-text">AWAKENING DETECTED.</span> : "Detecting…"}
+          {stage >= 3 ? <DecodeText text="AWAKENING DETECTED." delay={0.1} className="glow-text" /> : "Detecting…"}
         </h1>
 
         <div className="mx-auto mt-5 h-16 max-w-md space-y-1 text-left font-mono text-[0.66rem] tracking-[0.05em]">

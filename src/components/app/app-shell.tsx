@@ -200,7 +200,9 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[86rem] px-4 py-5 sm:px-6 sm:py-7">{children}</main>
+        <main key={pathname} className="page-enter mx-auto w-full max-w-[86rem] px-4 py-5 sm:px-6 sm:py-7">
+          {children}
+        </main>
       </div>
     </div>
   );

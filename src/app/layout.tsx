@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Rajdhani } from "next/font/google";
 import "./globals.css";
 import { SystemEventsProvider } from "@/components/system/system-events";
+import { CosmicSky } from "@/components/system/cosmic-sky";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,7 +56,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <body className="min-h-dvh antialiased">
-        <div className="system-backdrop" aria-hidden />
+        <CosmicSky />
+        <div className="system-backdrop" aria-hidden>
+          <span className="aurora aurora-a" />
+          <span className="aurora aurora-b" />
+        </div>
         <SystemEventsProvider>{children}</SystemEventsProvider>
       </body>
     </html>

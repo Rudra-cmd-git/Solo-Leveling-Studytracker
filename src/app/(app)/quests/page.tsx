@@ -11,6 +11,7 @@ import { QUEST_CATEGORY_LABEL, QUEST_DIFFICULTY_LABEL, QUEST_METRIC_LABEL } from
 import type { Quest, QuestCategory } from "@/lib/types";
 import { timeUntil } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SpotlightCard } from "@/components/system/spotlight-card";
 
 export const metadata: Metadata = { title: "Quests" };
 
@@ -29,9 +30,10 @@ function QuestRow({ quest }: { quest: Quest }) {
   const percent = Math.min(100, Math.round((quest.progress_value / Math.max(1, quest.target_value)) * 100));
 
   return (
-    <li
+    <SpotlightCard
+      as="li"
       className={cn(
-        "rounded-lg border bg-white/[0.02] p-3 transition-colors",
+        "holo rounded-lg border bg-white/[0.02] p-3 transition-colors",
         done ? "border-mint/30" : expired ? "border-line/40 opacity-60" : "border-line/60",
       )}
     >
@@ -86,7 +88,7 @@ function QuestRow({ quest }: { quest: Quest }) {
       </div>
 
       <span className="sr-only">{percent}% complete</span>
-    </li>
+    </SpotlightCard>
   );
 }
 

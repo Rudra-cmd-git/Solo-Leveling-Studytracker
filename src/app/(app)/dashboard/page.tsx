@@ -25,6 +25,8 @@ import { HunterAvatar } from "@/components/system/hunter-avatar";
 import { StudyBars, SubjectDonut } from "@/components/charts/study-charts";
 import { formatDateTime, formatMinutes, formatNumber, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CountUp } from "@/components/system/count-up";
+import { SpotlightCard } from "@/components/system/spotlight-card";
 
 export const metadata: Metadata = { title: "Status" };
 
@@ -49,14 +51,14 @@ function StatTile({
   }[tone];
 
   return (
-    <div className="rounded-xl border border-line/60 bg-white/[0.02] p-3.5">
+    <SpotlightCard className="holo rounded-xl border border-line/60 bg-white/[0.02] p-3.5">
       <div className="flex items-center justify-between">
         <p className="hud-label">{label}</p>
         <span className={cn("flex h-6 w-6 items-center justify-center rounded-md border", toneClass)}>{icon}</span>
       </div>
-      <p className="numeric mt-2 text-xl text-text">{value}</p>
+      <p className="stat-hero numeric mt-2 text-xl text-text">{value}</p>
       {sub ? <p className="mt-0.5 text-[0.65rem] text-faint">{sub}</p> : null}
-    </div>
+    </SpotlightCard>
   );
 }
 
@@ -117,7 +119,7 @@ export default async function DashboardPage() {
                   best {streak.longest}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded border border-cyan/25 bg-cyan/8 px-1.5 py-0.5 text-cyan">
-                  <Zap size={10} aria-hidden /> {formatNumber(totals.xp)} lifetime XP
+                  <Zap size={10} aria-hidden /> <CountUp value={totals.xp} /> lifetime XP
                 </span>
               </div>
             </div>
@@ -274,7 +276,7 @@ export default async function DashboardPage() {
             <PanelHeader title="Daily goal" subtitle={`${goalPercent}% of today's target`} icon={<Target size={14} />} />
             <div className="p-4">
               <div className="flex items-end justify-between">
-                <span className="numeric text-3xl text-text">{today.minutes}</span>
+                <CountUp value={today.minutes} className="stat-hero numeric text-3xl text-text" />
                 <span className="text-xs text-faint">/ {today.goal} min</span>
               </div>
               <StatBar value={today.minutes} max={Math.max(1, today.goal)} variant="mint" className="mt-2" />

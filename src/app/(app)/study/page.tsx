@@ -59,7 +59,7 @@ export default async function StudyPage() {
           <PanelHeader title="Today" subtitle="Verified focus for your local day" icon={<CalendarDays size={14} />} />
           <div className="p-4">
             <div className="flex items-end justify-between">
-              <span className="numeric text-3xl text-text">{formatMinutes(today.minutes)}</span>
+              <span className="stat-hero numeric text-3xl text-text">{formatMinutes(today.minutes)}</span>
               <span className="text-xs text-faint">goal {today.goal}m</span>
             </div>
             <StatBar value={today.minutes} max={Math.max(1, today.goal)} variant="mint" className="mt-2" />

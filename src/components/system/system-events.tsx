@@ -194,11 +194,47 @@ interface SystemEventsApi {
   dismiss: (id: string) => void;
 }
 
+/**
+ * The moment the System seizes the screen: a ring of light detonates from the
+ * centre and sparks fly outward. Rendered once per level-up or rank-up, for
+ * under a second — celebration, not interruption.
+ */
+function XpBurst({ kind }: { kind: "level" | "rank" }) {
+  const gold = kind === "rank";
+  const sparks = Array.from({ length: 14 }, (_, index) => {
+    const angle = (index / 14) * Math.PI * 2 + 0.35;
+    const distance = 130 + (index % 4) * 46;
+    return {
+      sx: `${Math.cos(angle) * distance}px`,
+      sy: `${Math.sin(angle) * distance * 0.72}px`,
+      delay: `${(index % 5) * 0.045}s`,
+      gold: gold ? index % 2 === 0 : index % 3 === 0,
+    };
+  });
+
+  return (
+    <div className="xp-burst" aria-hidden>
+      <span className="xp-burst-flash" />
+      <span className="xp-burst-ring" />
+      <span className="xp-burst-ring xp-burst-ring-2" />
+      {sparks.map((spark, index) => (
+        <span
+          key={index}
+          className={`xp-burst-spark${spark.gold ? "" : " !bg-[#cdeeff] !shadow-[0_0_14px_3px_rgba(74,227,255,0.8)]"}`}
+          style={{ "--sx": spark.sx, "--sy": spark.sy, animationDelay: spark.delay } as React.CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 const SystemEventsContext = createContext<SystemEventsApi | null>(null);
 
 export function SystemEventsProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<SystemEvent[]>([]);
+  const [burst, setBurst] = useState<{ key: string; kind: "level" | "rank" } | null>(null);
   const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dismiss = useCallback((id: string) => {
     setEvents((current) => current.filter((event) => event.id !== id));
@@ -223,6 +259,11 @@ export function SystemEventsProvider({ children }: { children: ReactNode }) {
       const event: SystemEvent = { ...input, id: input.id ?? newId() };
       setEvents((current) => [...current.slice(-3), event]);
       schedule(event);
+      if (event.kind === "level" || event.kind === "rank") {
+        setBurst({ key: event.id, kind: event.kind });
+        if (burstTimer.current) clearTimeout(burstTimer.current);
+        burstTimer.current = setTimeout(() => setBurst(null), 1100);
+      }
     },
     [schedule],
   );
@@ -243,6 +284,7 @@ export function SystemEventsProvider({ children }: { children: ReactNode }) {
     return () => {
       map.forEach((timer) => clearTimeout(timer));
       map.clear();
+      if (burstTimer.current) clearTimeout(burstTimer.current);
     };
   }, []);
 
@@ -251,6 +293,7 @@ export function SystemEventsProvider({ children }: { children: ReactNode }) {
   return (
     <SystemEventsContext.Provider value={api}>
       {children}
+      {burst ? <XpBurst key={burst.key} kind={burst.kind} /> : null}
       <div
         className="pointer-events-none fixed inset-x-3 top-3 z-[80] flex flex-col items-center gap-2.5 sm:inset-x-auto sm:right-5 sm:top-5 sm:items-end"
         role="status"

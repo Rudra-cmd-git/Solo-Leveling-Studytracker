@@ -4,6 +4,7 @@ import { ArrowLeft, ShieldCheck, Timer, Trophy } from "lucide-react";
 import { RANKS } from "@/lib/progression";
 import { RankBadge } from "@/components/system/rank-badge";
 import { EmberField } from "@/components/system/ember-field";
+import { DecodeText } from "@/components/system/decode-text";
 
 export function AuthShell({
   eyebrow,
@@ -20,6 +21,12 @@ export function AuthShell({
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[76rem] flex-col px-4 py-6 sm:px-6">
       <div className="hero-keylight" aria-hidden />
       <div className="hero-grain" aria-hidden />
+      <div className="beam-field" aria-hidden>
+        <span className="beam beam-1" />
+        <span className="beam beam-2" />
+      </div>
+      <span className="orb left-[4%] top-[18%] h-20 w-20 opacity-60" aria-hidden />
+      <span className="orb orb-gold right-[6%] bottom-[14%] h-12 w-12 opacity-50" aria-hidden />
       <EmberField />
 
       {/*
@@ -67,7 +74,7 @@ export function AuthShell({
         <div className="order-2 animate-rise lg:order-1">
           <p className="section-eyebrow">{eyebrow.replace(/^\[SYSTEM\]\s*/i, "")}</p>
           <h1 className="display-hero mt-4 text-[2.3rem] sm:text-[3rem]">
-            <span className="text-sheen">{title}</span>
+            <DecodeText text={title} delay={0.55} className="text-sheen" />
           </h1>
           <p className="mt-5 max-w-md text-sm leading-[1.75] text-muted">{subtitle}</p>
 
