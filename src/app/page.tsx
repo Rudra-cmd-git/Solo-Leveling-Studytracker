@@ -50,6 +50,43 @@ const FEATURES = [
  */
 const TEST_HANDLE = /^(probe|verify[-_]|finish[-_]?check|hunter-verify)/i;
 
+/**
+ * Embers drifting up through the hero light. Positions and timings are fixed
+ * (not random) so the scene renders identically on the server and the client,
+ * and so hydration never sees a different sky.
+ */
+const EMBERS: {
+  left: string;
+  dur: string;
+  delay: string;
+  drift: string;
+  peak: number;
+  gold?: boolean;
+}[] = [
+  { left: "3%", dur: "14s", delay: "-3s", drift: "30px", peak: 0.75 },
+  { left: "8%", dur: "17s", delay: "-9s", drift: "-18px", peak: 0.65 },
+  { left: "13%", dur: "13s", delay: "-6s", drift: "24px", peak: 0.9, gold: true },
+  { left: "18%", dur: "16s", delay: "-12s", drift: "-26px", peak: 0.7 },
+  { left: "24%", dur: "14s", delay: "-4.5s", drift: "18px", peak: 0.8 },
+  { left: "30%", dur: "18s", delay: "-14s", drift: "-22px", peak: 0.75 },
+  { left: "36%", dur: "13s", delay: "-8s", drift: "28px", peak: 0.9, gold: true },
+  { left: "42%", dur: "15s", delay: "-1.5s", drift: "-30px", peak: 0.7 },
+  { left: "48%", dur: "17s", delay: "-11s", drift: "20px", peak: 0.65 },
+  { left: "54%", dur: "12s", delay: "-5s", drift: "-24px", peak: 0.85 },
+  { left: "60%", dur: "16s", delay: "-13s", drift: "26px", peak: 0.7, gold: true },
+  { left: "66%", dur: "13s", delay: "-7s", drift: "-20px", peak: 0.75 },
+  { left: "72%", dur: "15s", delay: "-2.5s", drift: "22px", peak: 0.7 },
+  { left: "78%", dur: "18s", delay: "-10s", drift: "-26px", peak: 0.75, gold: true },
+  { left: "84%", dur: "14s", delay: "-8.5s", drift: "-18px", peak: 0.65 },
+  { left: "89%", dur: "16s", delay: "-4s", drift: "24px", peak: 0.8 },
+  { left: "94%", dur: "13s", delay: "-6.5s", drift: "-22px", peak: 0.75, gold: true },
+  { left: "95%", dur: "15s", delay: "-11.5s", drift: "18px", peak: 0.6 },
+];
+
+/** Hero headline lines, split for the word-by-word reveal. */
+const HEADLINE_TOP = ["Every", "hour", "you"];
+const HEADLINE_BOTTOM = ["study", "is a"];
+
 const STEPS = [
   { step: "01", title: "Awaken", body: "Register and receive a Hunter ID. You begin at Level 1, F-Rank." },
   { step: "02", title: "Build your field", body: "Add the subjects and topics you actually study." },
@@ -116,43 +153,105 @@ export default async function LandingPage() {
         </div>
       </header>
 
-      {/* Hero: one key light, one gate, one window. */}
-      <section className="relative mx-auto w-full max-w-[82rem] px-4 pb-16 pt-14 sm:px-6 sm:pt-20 lg:pb-24 lg:pt-24">
+      {/*
+        Hero: a full-viewport gate scene. One key light, one portal, one window.
+        The entrance is staged like a film title sequence: pill, words, promise,
+        then the System boots its log in front of you.
+      */}
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden pb-28 pt-32">
         <div className="hero-keylight" aria-hidden />
+        <div className="hero-portal" aria-hidden />
+        <div className="hero-grain" aria-hidden />
+
+        {/* Cold light drifting up through the stage. */}
+        <div className="ember-field" aria-hidden>
+          {EMBERS.map((ember, index) => (
+            <span
+              key={index}
+              className={`ember${ember.gold ? " ember-gold" : ""}`}
+              style={{
+                left: ember.left,
+                "--dur": ember.dur,
+                "--delay": ember.delay,
+                "--drift": ember.drift,
+                "--peak": ember.peak,
+              } as React.CSSProperties}
+            />
+          ))}
+        </div>
 
         {/*
-          The gate. It has to sit outside the window's bounding box to read as a
-          ring rather than two stray arcs, so it is sized against the hero and
-          centred on the composition.
+          The gate: a static ring, a tick dial, the bright conic sweep, two
+          counter-rotating arcs and a core of light. It sits outside the
+          window's bounding box so it reads as one ring, centred on the
+          composition; every layer moves at its own speed, so it feels like
+          machinery rather than one spinning ornament.
         */}
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[44%] hidden h-[52rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 opacity-30 lg:block"
+          className="gate-field pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
         >
-          <span className="gate absolute inset-0" />
+          <div className="relative h-[46rem] w-[46rem]">
+            <span className="gate-core absolute inset-0" />
+            <span className="gate-ring absolute inset-[8%]" />
+            <span className="gate-ticks absolute inset-0" />
+            <span className="gate absolute inset-[-6%]" />
+            <span className="gate-arc absolute inset-[2%]" />
+            <span className="gate-arc-2 absolute inset-0" />
+          </div>
         </div>
 
-        <div className="relative grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
-          <div className="animate-rise-slow">
-            <span className="status-pill">
-              <span className="dot" aria-hidden />
-              Awakening protocol · open
-            </span>
-
-            <h1 className="display-hero mt-7 text-[2.9rem] sm:text-[4rem] lg:text-[4.4rem]">
-              <span className="text-sheen">
-                Every hour you
-                <br />
-                study is a raid.
+        <div className="relative mx-auto w-full max-w-[82rem] px-4 sm:px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
+            <div>
+              <span className="status-pill reveal" style={{ animationDelay: "0.05s" }}>
+                <span className="dot" aria-hidden />
+                Awakening protocol · open
               </span>
-            </h1>
 
-            <p className="mt-6 max-w-lg text-[0.95rem] leading-[1.75] text-muted">
-              Hunter System turns focused study into progression. Run verified focus sessions, clear daily quests,
-              earn experience, and climb from F-Rank to S-Rank on a global leaderboard of real hunters.
-            </p>
+              {/*
+                Each word rises out of its own mask on a stagger, so the headline
+                reads as a sequence rather than a block fade. The full sentence is
+                carried by aria-label for assistive tech.
+              */}
+              <h1
+                className="display-hero mt-7 text-[2.9rem] sm:text-[4rem] lg:text-[4.6rem]"
+                aria-label="Every hour you study is a raid."
+              >
+                <span className="block" aria-hidden>
+                  {HEADLINE_TOP.map((word, i) => (
+                    <span key={word} className="word-mask">
+                      {/* The sheen rides the animated span itself: a transformed
+                          child cannot be clipped by an ancestor's text mask. */}
+                      <span className="text-sheen" style={{ animationDelay: `${0.18 + i * 0.09}s` }}>
+                        {word}
+                      </span>
+                    </span>
+                  ))}
+                </span>
+                <span className="block" aria-hidden>
+                  {HEADLINE_BOTTOM.map((word, i) => (
+                    <span key={word} className="word-mask">
+                      <span className="text-sheen" style={{ animationDelay: `${0.45 + i * 0.09}s` }}>
+                        {word}
+                      </span>
+                    </span>
+                  ))}
+                  <span className="word-mask">
+                    <span className="text-sheen-cyan" style={{ animationDelay: "0.63s" }}>raid.</span>
+                  </span>
+                </span>
+              </h1>
 
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <p
+                className="reveal mt-6 max-w-lg text-[0.95rem] leading-[1.75] text-muted"
+                style={{ animationDelay: "0.72s" }}
+              >
+                Hunter System turns focused study into progression. Run verified focus sessions, clear daily quests,
+                earn experience, and climb from F-Rank to S-Rank on a global leaderboard of real hunters.
+              </p>
+
+              <div className="reveal mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "0.86s" }}>
               <Link href={user ? "/dashboard" : "/signup"} className="btn btn-primary px-6 py-3">
                 {user ? "Return to your status window" : "Begin your awakening"}
                 <ChevronRight size={15} aria-hidden />
@@ -162,8 +261,11 @@ export default async function LandingPage() {
               </Link>
             </div>
 
-            {/* Three facts on hairlines, not three more boxes. */}
-            <dl className="mt-11 flex flex-wrap items-stretch gap-x-8 gap-y-4">
+              {/* Three facts on hairlines, not three more boxes. */}
+              <dl
+                className="reveal mt-11 flex flex-wrap items-stretch gap-x-8 gap-y-4"
+                style={{ animationDelay: "1s" }}
+              >
               {[
                 { label: "Ranks", value: "7" },
                 { label: "XP per minute", value: "1" },
@@ -177,61 +279,77 @@ export default async function LandingPage() {
             </dl>
           </div>
 
-          {/* The System's own window. */}
-          <div className="relative">
-            <div className="status-window animate-rise relative">
-              <div className="status-window-bar">
-                <span className="status-window-id">[ SYSTEM ] · Status window</span>
-                <span className="flex items-center gap-1.5" aria-hidden>
-                  <span className="h-1 w-1 rounded-full bg-cyan/80 shadow-[0_0_8px_rgba(74,227,255,0.9)]" />
-                  <span className="h-1 w-1 rounded-full bg-violet/70" />
-                  <span className="h-1 w-1 rounded-full bg-gold/70" />
-                </span>
-              </div>
-
-              <div className="space-y-3.5 p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <HunterAvatar username="Hunter" rank="C" size={48} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium tracking-[-0.01em] text-text">Hunter Record</p>
-                    <p className="mt-1 font-mono text-[0.6rem] uppercase tracking-[0.22em] text-faint">
-                      ID · H-XXXXXXXX
-                    </p>
+            {/* The System's own window, held inside the gate. */}
+            <div className="relative">
+              <div className="animate-float" style={{ animationDelay: "2.4s" }}>
+                <div className="status-window animate-rise relative">
+                  <div className="status-window-bar">
+                    <span className="status-window-id">[ SYSTEM ] · Status window</span>
+                    <span className="flex items-center gap-1.5" aria-hidden>
+                      <span className="h-1 w-1 rounded-full bg-cyan/80 shadow-[0_0_8px_rgba(74,227,255,0.9)]" />
+                      <span className="h-1 w-1 rounded-full bg-violet/70" />
+                      <span className="h-1 w-1 rounded-full bg-gold/70" />
+                    </span>
                   </div>
-                  <RankBadge rank="C" size="md" />
-                </div>
 
-                <div className="hairline" />
+                  <div className="space-y-3.5 p-4 sm:p-5">
+                    <div className="flex items-center gap-3">
+                      <HunterAvatar username="Hunter" rank="C" size={48} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium tracking-[-0.01em] text-text">Hunter Record</p>
+                        <p className="mt-1 font-mono text-[0.6rem] uppercase tracking-[0.22em] text-faint">
+                          ID · H-XXXXXXXX
+                        </p>
+                      </div>
+                      <RankBadge rank="C" size="md" />
+                    </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <p className="hud-label">Level</p>
-                    <p className="numeric mt-1.5 text-2xl text-text">12</p>
+                    <div className="hairline" />
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <p className="hud-label">Level</p>
+                        <p className="numeric mt-1.5 text-2xl text-text">12</p>
+                      </div>
+                      <div>
+                        <p className="hud-label">Study hours</p>
+                        <p className="numeric mt-1.5 text-2xl text-text">34.5</p>
+                      </div>
+                    </div>
+
+                    <StatBar value={620} max={1000} label="XP to next level" rightLabel="620 / 1000" />
+
+                    {/* The boot sequence: log lines arrive one by one. */}
+                    <div className="rounded-lg border border-white/[0.07] bg-black/30 p-3">
+                      {[
+                        { text: "SESSION RECORDED · 45 MINUTES", tone: "text-cyan/90", delay: "1.15s", caret: false },
+                        { text: "QUEST COMPLETED · ONE HOUR FORGED", tone: "text-violet/90", delay: "1.55s", caret: false },
+                        { text: "LEVEL PROGRESSION AVAILABLE", tone: "text-mint/90", delay: "1.95s", caret: true },
+                      ].map((line) => (
+                        <p
+                          key={line.text}
+                          className={`log-line font-mono text-[0.6rem] tracking-[0.07em] ${line.tone}${
+                            line.caret ? " caret" : ""
+                          }`}
+                          style={{ animationDelay: line.delay }}
+                        >
+                          <span className="mr-1.5 text-faint">›</span>
+                          {line.text}
+                        </p>
+                      ))}
+                    </div>
                   </div>
-                  <div>
-                    <p className="hud-label">Study hours</p>
-                    <p className="numeric mt-1.5 text-2xl text-text">34.5</p>
-                  </div>
-                </div>
-
-                <StatBar value={620} max={1000} label="XP to next level" rightLabel="620 / 1000" />
-
-                <div className="rounded-lg border border-white/[0.07] bg-black/30 p-3">
-                  {[
-                    { text: "SESSION RECORDED · 45 MINUTES", tone: "text-cyan/90" },
-                    { text: "QUEST COMPLETED · ONE HOUR FORGED", tone: "text-violet/90" },
-                    { text: "LEVEL PROGRESSION AVAILABLE", tone: "text-mint/90" },
-                  ].map((line) => (
-                    <p key={line.text} className={`font-mono text-[0.6rem] tracking-[0.07em] ${line.tone}`}>
-                      <span className="mr-1.5 text-faint">›</span>
-                      {line.text}
-                    </p>
-                  ))}
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <div className="scroll-cue" aria-hidden>
+          <span>Descend</span>
+          <span className="scroll-cue-line" />
+        </div>
+        <div className="hero-fade" aria-hidden />
       </section>
 
       {/* How it works — four stops on one rail, not four more boxes */}

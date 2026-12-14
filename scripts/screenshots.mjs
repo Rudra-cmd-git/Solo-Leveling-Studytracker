@@ -131,7 +131,9 @@ try {
       const loaded = once("Page.loadEventFired");
       await send("Page.navigate", { url: `${base}${route}` });
       await loaded.catch(() => null);
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      // Long enough for the landing page's staged entrance (about 2.3s) and
+      // the first embers to be on screen.
+      await new Promise((resolve) => setTimeout(resolve, 3_200));
 
       const metrics = await send("Page.getLayoutMetrics");
       const size = metrics.cssContentSize ?? metrics.contentSize;

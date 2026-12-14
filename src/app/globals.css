@@ -371,6 +371,48 @@ h2.font-hud {
   color: transparent;
 }
 
+/* System-tinted sheen for the one word that carries the promise. Glow is a
+   text-shadow, not a filter: filters rasterise the element box and leave a
+   rectangle behind clipped text in Chromium. */
+.text-sheen-cyan {
+  background: linear-gradient(180deg, #f2feff 0%, #b9f4ff 45%, #55d5f0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 22px rgba(74, 227, 255, 0.28);
+}
+
+/* Staged entrance: an element starts invisible and rises in on its own delay. */
+.reveal {
+  opacity: 0;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Word-by-word headline reveal: each word rises out of its own mask. Spacing
+   comes from a margin, not whitespace — trailing spaces inside an inline-block
+   with overflow:hidden collapse to nothing. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  margin-right: 0.26em;
+}
+.word-mask:last-child {
+  margin-right: 0;
+}
+.word-mask > span {
+  display: inline-block;
+  transform: translateY(115%);
+  animation: word-up 1s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+@keyframes word-up {
+  to {
+    transform: translateY(0);
+  }
+}
+
 /* Section heading used by the landing page and the app shell. */
 .section-head {
   display: flex;
@@ -755,6 +797,217 @@ select.field option { background: #0a1019; color: var(--color-text); }
   animation: breathe 9s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   Cinematic stage — grain, embers, portal rings, boot sequence
+   The tools that turn the hero from a layout into a first impression.
+   ========================================================================== */
+
+/* A whisper more grain over the hero, so large dark fields feel like film. */
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+/* Cool glow pooling behind the window column, the portal's light source. */
+.hero-portal {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 44rem;
+  height: 44rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(61, 123, 255, 0.17) 0%,
+    rgba(74, 227, 255, 0.07) 40%,
+    transparent 68%
+  );
+  filter: blur(30px);
+  opacity: 0.85;
+  animation: breathe 10s ease-in-out infinite;
+}
+@media (max-width: 1023px) {
+  .hero-portal {
+    display: none;
+  }
+}
+
+/* Fade the stage into the next section so the scroll reads as one film. */
+.hero-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(5, 6, 10, 0.92));
+}
+
+/* Cold light drifting up through the hero. A few gold sparks: the Monarch. */
+.ember-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ember {
+  position: absolute;
+  bottom: -8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(210, 246, 255, 0.95);
+  box-shadow: 0 0 20px 4px rgba(74, 227, 255, 0.7);
+  opacity: 0;
+  /* Negative delays start each ember mid-flight, so the field is already
+     distributed through the whole scene at first paint. */
+  animation: ember-rise var(--dur, 18s) linear var(--delay, 0s) infinite;
+}
+.ember-gold {
+  background: rgba(250, 224, 172, 0.95);
+  box-shadow: 0 0 20px 4px rgba(233, 193, 123, 0.7);
+}
+@keyframes ember-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--peak, 0.45);
+  }
+  70% {
+    opacity: var(--peak, 0.45);
+  }
+  100% {
+    transform: translate3d(var(--drift, 24px), -88vh, 0) scale(0.35);
+    opacity: 0;
+  }
+}
+
+/* The gate, expanded: a static ring, a tick dial, two counter-rotating arcs
+   and a core of light. Each layer moves at its own speed, so the whole ring
+   feels like machinery rather than one spinning ornament. The field is masked
+   so the rings fade where they would cross the headline: the copy keeps the
+   stage, the machinery owns the window side. */
+.gate-field {
+  -webkit-mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.22) 4%, #000 42%);
+  mask-image: linear-gradient(105deg, rgba(0, 0, 0, 0.22) 4%, #000 42%);
+}
+.gate-core {
+  position: absolute;
+  inset: 24%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(74, 227, 255, 0.2) 0%,
+    rgba(61, 123, 255, 0.08) 38%,
+    transparent 68%
+  );
+  filter: blur(14px);
+  animation: breathe 8s ease-in-out infinite;
+}
+.gate-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(154, 190, 235, 0.14);
+  box-shadow:
+    inset 0 0 60px -30px rgba(74, 227, 255, 0.55),
+    0 0 90px -40px rgba(74, 227, 255, 0.4);
+}
+.gate-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(160, 200, 245, 0.55) 0deg 0.6deg,
+    transparent 0.6deg 7.5deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 96.4%, #000 96.6%, #000 99%, transparent 99.2%);
+  mask: radial-gradient(circle, transparent 96.4%, #000 96.6%, #000 99%, transparent 99.2%);
+  opacity: 0.35;
+  animation: spin 120s linear infinite;
+}
+.gate-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(74, 227, 255, 0.5);
+  -webkit-mask: conic-gradient(from 210deg, #000 0 80deg, transparent 80deg 360deg);
+  mask: conic-gradient(from 210deg, #000 0 80deg, transparent 80deg 360deg);
+  filter: drop-shadow(0 0 6px rgba(74, 227, 255, 0.35));
+  animation: spin 30s linear infinite;
+}
+.gate-arc-2 {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px dashed rgba(157, 123, 255, 0.4);
+  -webkit-mask: conic-gradient(from 30deg, #000 0 55deg, transparent 55deg 360deg);
+  mask: conic-gradient(from 30deg, #000 0 55deg, transparent 55deg 360deg);
+  animation: spin 48s linear infinite reverse;
+}
+
+/* Boot sequence: the hero window's log lines arrive one by one. */
+.log-line {
+  opacity: 0;
+  animation: fade 0.35s ease-out both;
+}
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  color: rgba(74, 227, 255, 0.9);
+  animation: caret-blink 1.1s steps(2, start) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Invitation to scroll, placed at the bottom edge of the stage. */
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  translate: -50% 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.scroll-cue-line {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(180deg, transparent, rgba(74, 227, 255, 0.55), transparent);
+  animation: cue-drop 2.4s ease-in-out infinite;
+}
+@keyframes cue-drop {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
 /* A single key light behind the hero copy. */
 .hero-keylight {
   position: absolute;
@@ -762,8 +1015,8 @@ select.field option { background: #0a1019; color: var(--color-text); }
   height: 620px;
   pointer-events: none;
   background:
-    radial-gradient(560px 320px at 50% 30%, rgba(61, 123, 255, 0.22), transparent 70%),
-    radial-gradient(320px 200px at 50% 62%, rgba(74, 227, 255, 0.14), transparent 72%);
+    radial-gradient(640px 380px at 50% 30%, rgba(61, 123, 255, 0.28), transparent 70%),
+    radial-gradient(380px 240px at 38% 58%, rgba(74, 227, 255, 0.18), transparent 72%);
   mask-image: linear-gradient(180deg, #000 20%, transparent 92%);
 }
 
@@ -984,4 +1237,8 @@ select.field option { background: #0a1019; color: var(--color-text); }
   }
   .stat-fill::after { display: none; }
   .gate, .status-window::after { display: none; }
+  .ember, .gate-arc, .gate-arc-2, .gate-ticks, .scroll-cue-line, .caret::after { display: none; }
+  .hero-portal, .hero-fade { display: none; }
+  .reveal, .log-line { opacity: 1 !important; animation: none !important; }
+  .word-mask > span { transform: none !important; animation: none !important; }
 }
