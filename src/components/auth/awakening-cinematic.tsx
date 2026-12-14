@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { markAwakenedAction } from "@/app/actions/profile";
 import { RankBadge } from "@/components/system/rank-badge";
 import { HunterAvatar } from "@/components/system/hunter-avatar";
+import { EmberField } from "@/components/system/ember-field";
 import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import type { Profile } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -46,7 +47,42 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
   };
 
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center justify-center px-4 py-10">
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-2xl flex-col items-center justify-center overflow-hidden px-4 py-10">
+      {/* The same sky as the landing stage. */}
+      <div className="hero-grain" aria-hidden />
+      <EmberField />
+
+      {/*
+        The gate holds the moment, faint, until the System speaks. It sits
+        centred on the composition and is clipped by the stage, so it can
+        never push the page wider.
+      */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-40"
+      >
+        <div className="relative h-[40rem] w-[40rem]">
+          <span className="gate-core absolute inset-0" />
+          <span className="gate-ring absolute inset-[8%]" />
+          <span className="gate absolute inset-[-6%]" />
+          <span className="gate-arc absolute inset-[2%]" />
+        </div>
+      </div>
+
+      {/* The gate answers: three concentric waves expand on the announcement. */}
+      {stage >= 3 ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        >
+          <div className="relative h-[36rem] w-[36rem]">
+            {[0, 0.18, 0.36].map((delay) => (
+              <span key={delay} className="ring-wave" style={{ animationDelay: `${delay}s` }} />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       {/* Ignition flash */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
         <div
@@ -55,7 +91,8 @@ export function AwakeningCinematic({ profile }: { profile: Profile }) {
         />
       </div>
 
-      <div className="w-full text-center">
+      {/* Positioned so it paints above the decorative layers. */}
+      <div className="relative w-full text-center">
         <p className="hud-label" style={{ color: "var(--color-cyan)" }}>
           [SYSTEM] AWAKENING SEQUENCE
         </p>

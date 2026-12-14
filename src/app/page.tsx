@@ -16,6 +16,8 @@ import { Panel } from "@/components/system/panel";
 import { RankBadge } from "@/components/system/rank-badge";
 import { StatBar } from "@/components/system/meter";
 import { HunterAvatar } from "@/components/system/hunter-avatar";
+import { EmberField } from "@/components/system/ember-field";
+import { ScrollGate } from "@/components/system/scroll-gate";
 import { RANKS } from "@/lib/progression";
 import { formatNumber } from "@/lib/format";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -49,39 +51,6 @@ const FEATURES = [
  * so the landing page hides them and shows an honest first-run state instead.
  */
 const TEST_HANDLE = /^(probe|verify[-_]|finish[-_]?check|hunter-verify)/i;
-
-/**
- * Embers drifting up through the hero light. Positions and timings are fixed
- * (not random) so the scene renders identically on the server and the client,
- * and so hydration never sees a different sky.
- */
-const EMBERS: {
-  left: string;
-  dur: string;
-  delay: string;
-  drift: string;
-  peak: number;
-  gold?: boolean;
-}[] = [
-  { left: "3%", dur: "14s", delay: "-3s", drift: "30px", peak: 0.75 },
-  { left: "8%", dur: "17s", delay: "-9s", drift: "-18px", peak: 0.65 },
-  { left: "13%", dur: "13s", delay: "-6s", drift: "24px", peak: 0.9, gold: true },
-  { left: "18%", dur: "16s", delay: "-12s", drift: "-26px", peak: 0.7 },
-  { left: "24%", dur: "14s", delay: "-4.5s", drift: "18px", peak: 0.8 },
-  { left: "30%", dur: "18s", delay: "-14s", drift: "-22px", peak: 0.75 },
-  { left: "36%", dur: "13s", delay: "-8s", drift: "28px", peak: 0.9, gold: true },
-  { left: "42%", dur: "15s", delay: "-1.5s", drift: "-30px", peak: 0.7 },
-  { left: "48%", dur: "17s", delay: "-11s", drift: "20px", peak: 0.65 },
-  { left: "54%", dur: "12s", delay: "-5s", drift: "-24px", peak: 0.85 },
-  { left: "60%", dur: "16s", delay: "-13s", drift: "26px", peak: 0.7, gold: true },
-  { left: "66%", dur: "13s", delay: "-7s", drift: "-20px", peak: 0.75 },
-  { left: "72%", dur: "15s", delay: "-2.5s", drift: "22px", peak: 0.7 },
-  { left: "78%", dur: "18s", delay: "-10s", drift: "-26px", peak: 0.75, gold: true },
-  { left: "84%", dur: "14s", delay: "-8.5s", drift: "-18px", peak: 0.65 },
-  { left: "89%", dur: "16s", delay: "-4s", drift: "24px", peak: 0.8 },
-  { left: "94%", dur: "13s", delay: "-6.5s", drift: "-22px", peak: 0.75, gold: true },
-  { left: "95%", dur: "15s", delay: "-11.5s", drift: "18px", peak: 0.6 },
-];
 
 /** Hero headline lines, split for the word-by-word reveal. */
 const HEADLINE_TOP = ["Every", "hour", "you"];
@@ -164,41 +133,27 @@ export default async function LandingPage() {
         <div className="hero-grain" aria-hidden />
 
         {/* Cold light drifting up through the stage. */}
-        <div className="ember-field" aria-hidden>
-          {EMBERS.map((ember, index) => (
-            <span
-              key={index}
-              className={`ember${ember.gold ? " ember-gold" : ""}`}
-              style={{
-                left: ember.left,
-                "--dur": ember.dur,
-                "--delay": ember.delay,
-                "--drift": ember.drift,
-                "--peak": ember.peak,
-              } as React.CSSProperties}
-            />
-          ))}
-        </div>
+        <EmberField />
 
         {/*
           The gate: a static ring, a tick dial, the bright conic sweep, two
           counter-rotating arcs and a core of light. It sits outside the
           window's bounding box so it reads as one ring, centred on the
           composition; every layer moves at its own speed, so it feels like
-          machinery rather than one spinning ornament.
+          machinery rather than one spinning ornament. As the stage scrolls
+          away the whole ring rotates and swells — the descent is mechanical.
         */}
-        <div
-          aria-hidden
-          className="gate-field pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 lg:block"
-        >
-          <div className="relative h-[46rem] w-[46rem]">
-            <span className="gate-core absolute inset-0" />
-            <span className="gate-ring absolute inset-[8%]" />
-            <span className="gate-ticks absolute inset-0" />
-            <span className="gate absolute inset-[-6%]" />
-            <span className="gate-arc absolute inset-[2%]" />
-            <span className="gate-arc-2 absolute inset-0" />
-          </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
+          <ScrollGate className="gate-field absolute left-1/2 top-1/2">
+            <div className="relative h-[46rem] w-[46rem]">
+              <span className="gate-core absolute inset-0" />
+              <span className="gate-ring absolute inset-[8%]" />
+              <span className="gate-ticks absolute inset-0" />
+              <span className="gate absolute inset-[-6%]" />
+              <span className="gate-arc absolute inset-[2%]" />
+              <span className="gate-arc-2 absolute inset-0" />
+            </div>
+          </ScrollGate>
         </div>
 
         <div className="relative mx-auto w-full max-w-[82rem] px-4 sm:px-6">

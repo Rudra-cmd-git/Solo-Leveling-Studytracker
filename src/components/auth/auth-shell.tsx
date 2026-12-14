@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowLeft, ShieldCheck, Timer, Trophy } from "lucide-react";
 import { RANKS } from "@/lib/progression";
 import { RankBadge } from "@/components/system/rank-badge";
+import { EmberField } from "@/components/system/ember-field";
 
 export function AuthShell({
   eyebrow,
@@ -18,6 +19,25 @@ export function AuthShell({
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[76rem] flex-col px-4 py-6 sm:px-6">
       <div className="hero-keylight" aria-hidden />
+      <div className="hero-grain" aria-hidden />
+      <EmberField />
+
+      {/*
+        The same gate as the landing stage, dimmer, centred on the
+        composition. Identity checks happen inside the System too.
+      */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 opacity-50 lg:block"
+      >
+        <div className="gate-field relative h-[46rem] w-[46rem]">
+          <span className="gate-core absolute inset-0" />
+          <span className="gate-ring absolute inset-[8%]" />
+          <span className="gate-ticks absolute inset-0" />
+          <span className="gate absolute inset-[-6%]" />
+          <span className="gate-arc absolute inset-[2%]" />
+        </div>
+      </div>
 
       <div className="relative flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
